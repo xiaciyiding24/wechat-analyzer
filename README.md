@@ -1,5 +1,17 @@
 # 微信聊天分析助手 v6.0.0
 
+<a id="top"></a>
+
+![封面：微信聊天 深度分析 — WeChat Analyzer](assets/cover.png)
+
+> **中文** · 完全本地运行：话题地图、人格与情感趋势、关系健康度、群聊结构与隐私扫描。
+>
+> **English** · Fully local analytics for WeChat/QQ/iMessage/SMS/email chats: topic maps, personality and sentiment trends, relationship-health scores, group structure and privacy scanning — 31 MCP tools.
+
+**中文** · [English](#english)
+
+---
+
 **完全本地运行、模块化架构、隐私优先的分析工具**
 
 分析话题地图、MBTI 人格、大五人格、情感趋势、关系健康度、群聊结构、隐私泄露、风险预警，生成可视化报告。
@@ -559,3 +571,5 @@ cd web/frontend && npm install
 ## English
 
 **Fully local chat-log analytics for WeChat / QQ / iMessage / SMS / email.** Builds topic maps, MBTI & Big-Five personality profiles, sentiment trends, relationship-health metrics and group-chat structures; runs privacy-leak and risk scans; supports four-layer fused reply prediction and cross-session trend comparison; exports sanitized Markdown/CSV/HTML/JSON reports. All data stays on your machine.
+
+<p align="right"><sub><a href="#top">↑ 中文 / Back to top</a></sub></p>
