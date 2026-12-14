@@ -1,0 +1,14 @@
+{
+  "_comment": "MCP 客户端配置模板。将本文件内容合并到客户端的 mcpServers 配置中。路径按实际技能目录调整；Windows 路径需使用双反斜杠或正斜杠。",
+  "mcpServers": {
+    "wechat-analyzer": {
+      "command": "python",
+      "args": ["./mcp_server.py"],
+      "env": {
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "WECHAT_ANALYZER_DATA_DIR": "<可选：绝对路径，运行时数据目录>",
+        "DEEPSEEK_API_KEY": "<可选：启用 AI 洞察时才填>"
+      }
+    }
+  }
+}

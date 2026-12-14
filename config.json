@@ -1,0 +1,171 @@
+{
+  "app_name": "微信聊天分析助手 + 桌面捕获 + 个性化预测",
+  "version": "6.0.0",
+  "data_dir": "data",
+  "reports_dir": "data/reports",
+  "db_path": "data/sessions/chat_history.db",
+  "wechat_paths": {
+    "windows": [
+      "%APPDATA%\\Tencent\\WeChat\\WeChat.exe",
+      "%USERPROFILE%\\Documents\\WeChat Files"
+    ]
+  },
+  "scheduler": {
+    "enabled": true,
+    "default_period": "weekly"
+  },
+  "report": {
+    "default_format": "html",
+    "output_dir": "data/reports"
+  },
+  "analysis": {
+    "mbti_enabled": true,
+    "bigfive_enabled": true,
+    "sentiment_enabled": true,
+    "prediction_enabled": true,
+    "risk_detection_enabled": true,
+    "relationship_enabled": true,
+    "group_enabled": true,
+    "privacy_scan_enabled": true,
+    "topic_enabled": true
+  },
+  "topic": {
+    "top_keywords": 20,
+    "max_clusters": 6,
+    "session_gap_hours": 4,
+    "min_segment_messages": 3,
+    "min_messages": 5,
+    "description": "v6.0.0 话题地图：TF-IDF 关键词 + 语义主题桶 + 我/对方关注点 + 冷热变化 + 话题切换；未安装 jieba 时用内置高频词表做最长匹配并明确降置信度"
+  },
+  "group_chat": {
+    "enabled": true,
+    "min_members": 3,
+    "active_ratio": 0.1,
+    "top_mentions": 10,
+    "description": "v5.0.0 群聊多主体分析：成员发言占比/活跃度分层/@提及网络/两人子对话抽取（此前所有非 self 被折成单一 other，群聊结论失真）"
+  },
+  "privacy_scan": {
+    "enabled": true,
+    "warn_in_report": true,
+    "mask_before_llm": true,
+    "include_samples": false,
+    "description": "v5.0.0 本地 PII 扫描：手机号/身份证/银行卡/邮箱/地址/微信号/密钥/真实姓名候选，纯本地识别 + 可逆脱敏映射"
+  },
+  "import_export": {
+    "supported_inputs": ["txt", "json", "jsonl", "docx", "pdf", "html", "csv", "wechat_html", "clipboard", "wework", "qq", "imessage", "sms", "email"],
+    "supported_outputs": ["json", "html", "markdown", "csv"],
+    "default_output": "html",
+    "max_line_length": 0,
+    "description": "v5.0.0 导入导出扩展：新增微信官方 HTML 导出与 CSV 解析，报告新增 Markdown/CSV 导出；max_line_length=0 表示不截断（此前 >100 字的裸行会被静默丢弃）"
+  },
+  "session_memory": {
+    "enabled": true,
+    "max_snapshots": 50,
+    "history_aware_persistence": true,
+    "description": "v5.0.0 跨会话快照与对比：分析结果落盘为快照，支持本次 vs 上次趋势对比；历史感知预测器画像持久化后跨会话不再归零"
+  },
+  "ai_insight": {
+    "enabled": true,
+    "personality_insight": true,
+    "emotion_narrative": true,
+    "relationship_advice": true,
+    "risk_interpretation": true,
+    "prediction_explanation": true,
+    "attach_to_cli": false,
+    "description": "v3.0.0 AI 深度洞察（DeepSeek/OpenAI/Ollama，5 类分析模板 + 隐私脱敏 + 自动降级）；v5.0.0 起真正接入 analyze-v2 与 HTML 报告。attach_to_cli=false：默认只在显式 --ai 时才走 LLM，本地分析不该顺手发外部请求；改成 true 则每次 analyze-v2 自动附加"
+  },
+  "mcp_server": {
+    "enabled": true,
+    "description": "v5.0.0 MCP Server（工具数由 server 自检上报，不再在此硬编码），Claude Code 可直接调用"
+  },
+  "multi_source": {
+    "enabled": true,
+    "supported_platforms": ["wechat", "wework", "qq", "imessage", "sms", "email"],
+    "url_import": true,
+    "jsonl_import": true,
+    "description": "v3.0.0 多源数据导入（智能粘贴 + URL + JSONL/JSON）；v5.0.0 起接入 CLI 与 MCP，此前该模块无人调用"
+  },
+  "desktop_capture": {
+    "enabled": true,
+    "clipboard_monitor": {
+      "enabled": true,
+      "poll_interval": 0.5,
+      "max_history": 1000,
+      "dedup_window": 100,
+      "self_names": ["我", "self"],
+      "description": "v4.0.0 剪贴板实时监控（Win32 API，自动识别微信格式，增量去重）"
+    },
+    "wechat_window": {
+      "enabled": true,
+      "self_name": "我",
+      "poll_interval": 2.0,
+      "max_messages": 200,
+      "description": "v4.0.0 微信窗口读取（UI Automation API，读取可见消息）"
+    },
+    "feed_into_analysis": true,
+    "description": "v4.0.0 桌面微信捕获（剪贴板监控 + 窗口读取，零数据外传）；v5.0.0 起捕获结果可直接送入 analyze-v2"
+  },
+  "history_aware": {
+    "enabled": true,
+    "min_history": 10,
+    "ngram_max": 3,
+    "top_phrases": 50,
+    "decay_factor": 0.95,
+    "min_phrase_freq": 2,
+    "persist_profile": true,
+    "profile_file": "profiles/history_aware.json",
+    "description": "v4.0.0 历史感知预测器（N-gram 个性化回复 + 上下文-回复对 + 风格画像 + 情感映射）；v5.0.0 起画像持久化，跨会话累积学习"
+  },
+  "conversation_predictor": {
+    "enabled": true,
+    "use_simulation": true,
+    "max_strategies": 5,
+    "top_n": 5,
+    "description": "v4.0.0 四层集成预测（Rule + RAG + MiroFish + HistoryAware，动态权重）；v5.0.0 修正权重不连续与准确率倍率失效"
+  },
+  "rag": {
+    "enabled": true,
+    "chat_id": "default",
+    "model_name": "BAAI/bge-small-zh-v1.5",
+    "persist_dir": "data/vector_store",
+    "top_k": 5,
+    "description": "v2.0.0 本地 RAG 引擎（sentence-transformers + ChromaDB）"
+  },
+  "llm": {
+    "enabled": false,
+    "api_key": "",
+    "base_url": "",
+    "model": "",
+    "temperature": 0.7,
+    "timeout": 30,
+    "description": "v2.0.0 LLM 仅作为可选增强（用户隐私优先，默认关闭）"
+  },
+  "privacy": {
+    "telemetry": false,
+    "external_api": false,
+    "description": "v2.0.0 隐私优先：所有计算本地完成，零数据外传"
+  },
+  "voice": {
+    "enabled": true,
+    "tts": "auto",
+    "stt": "auto",
+    "stt_timeout": 8.0,
+    "description": "v2.9.0 语音交互（tts: auto/pyttsx3/sapi/off，stt: auto/sr/sapi/text）"
+  },
+  "mirofish": {
+    "enabled": false,
+    "oasis_path": "scripts/mirofish",
+    "max_agents": 5,
+    "simulation_rounds": 2,
+    "deliberation_rounds": 2,
+    "description": "v2.0.0 MiroFish 群体智能引擎（默认关闭，需手动启用）"
+  },
+  "web_server": {
+    "host": "127.0.0.1",
+    "description": "v5.0.0 仅监听本机回环地址；Web 服务无鉴权，不要绑定公网网卡"
+  },
+  "server": {
+    "debug": false,
+    "default_port": 5000
+  }
+}
