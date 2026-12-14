@@ -12,6 +12,19 @@
 
 ---
 
+<!-- quickstart:start -->
+## ⚡ 30 秒上手
+
+1. **让 Agent 自己装（推荐）**：把本仓库链接发给支持 `SKILL.md` 的 Agent（Claude Code / Codex / WorkBuddy 等），然后说：
+
+   > 帮我安装这个 Skill：https://github.com/xiaciyiding24/wechat-analyzer。阅读 SKILL.md 后，用 wechat-analyzer 分析我上传的聊天记录，先看话题地图和关系健康度。
+
+2. **或者手动加载**：`git clone https://github.com/xiaciyiding24/wechat-analyzer.git`，把仓库根目录（`SKILL.md` 所在处）放入你的 Agent Skills 目录。
+
+**环境**：Python · 依赖见 requirements.txt · 完全本地运行 · [English quick start ↓](#english) · [回到顶部 ↑](#top)
+<!-- quickstart:end -->
+
+---
 **完全本地运行、模块化架构、隐私优先的分析工具**
 
 分析话题地图、MBTI 人格、大五人格、情感趋势、关系健康度、群聊结构、隐私泄露、风险预警，生成可视化报告。
