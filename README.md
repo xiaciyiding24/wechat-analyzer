@@ -554,3 +554,8 @@ cd web/frontend && npm install
 ---
 
 版本: v6.0.0
+****
+
+## English
+
+**Fully local chat-log analytics for WeChat / QQ / iMessage / SMS / email.** Builds topic maps, MBTI & Big-Five personality profiles, sentiment trends, relationship-health metrics and group-chat structures; runs privacy-leak and risk scans; supports four-layer fused reply prediction and cross-session trend comparison; exports sanitized Markdown/CSV/HTML/JSON reports. All data stays on your machine.
