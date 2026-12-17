@@ -4,9 +4,9 @@
 
 ![封面：微信聊天 深度分析 — WeChat Analyzer](assets/cover.png)
 
-> **中文** · 完全本地运行：话题地图、人格与情感趋势、关系健康度、群聊结构与隐私扫描。
+> **中文** · 微信聊天分析：完全本地运行，话题地图、MBTI 与大五人格、情感趋势、关系健康度、群聊结构与隐私预警，数据不外传
 >
-> **English** · Fully local analytics for WeChat/QQ/iMessage/SMS/email chats: topic maps, personality and sentiment trends, relationship-health scores, group structure and privacy scanning — 31 MCP tools.
+> **English** · WeChat chat analyzer: fully local — topic maps, MBTI and Big-Five, sentiment trends, relationship health, group structure and PII alerts. Nothing leaves your machine
 
 **中文** · [English](#english)
 
