@@ -14,8 +14,8 @@ examples_en:
 - "Check the emotional trend and relationship health of this chat"
 - "Predict what they are most likely to reply next"
 version: 6.0.0
-author: user
-allowed-tools: Bash, Read, Glob, Grep
+author: "Skill of Me"
+allowed-tools: Bash, Read, Write, Edit, Glob, Grep
 tags:
 - wechat
 - chat-analysis
@@ -74,6 +74,7 @@ triggers:
 - "语音分析"
 - "环境自检"
 - "MCP分析"
+license: MIT
 ---
 
 # 微信聊天分析助手 v6.0.0

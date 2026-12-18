@@ -602,3 +602,11 @@ cd web/frontend && npm install
 **Fully local chat-log analytics for WeChat / QQ / iMessage / SMS / email.** Builds topic maps, MBTI & Big-Five personality profiles, sentiment trends, relationship-health metrics and group-chat structures; runs privacy-leak and risk scans; supports four-layer fused reply prediction and cross-session trend comparison; exports sanitized Markdown/CSV/HTML/JSON reports. All data stays on your machine.
 
 <p align="right"><sub><a href="#top">↑ 中文 / Back to top</a></sub></p>
+
+---
+
+## License / 许可
+
+MIT License © 2026 xiaciyiding24 · 可自由使用、复制、修改、合并、发布、分发、再许可及销售，须保留版权与许可声明。见 [LICENSE](LICENSE)。
+
+<p align="right"><sub><a href="#top">↑ 中文 / Back to top</a></sub></p>
