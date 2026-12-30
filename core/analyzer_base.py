@@ -6,7 +6,7 @@
 """
 
 from abc import ABC, abstractmethod
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Type, Callable
 import time
 
 from core.message import Message
@@ -74,6 +74,31 @@ class AnalyzerBase(ABC):
         return result
 
 
+def register_analyzer(name: Optional[str] = None) -> Callable[[Type[AnalyzerBase]], Type[AnalyzerBase]]:
+    """分析器插件装饰器（v6.1.0 新增）。
+
+    外部模块无需改动 `analyzers/__init__.py` 即可扩展能力：
+
+        @register_analyzer("my_custom")
+        class MyAnalyzer(AnalyzerBase):
+            name = "my_custom"
+            ...
+
+    随后调用 `registry.register_plugin_analyzers(config)` 即可装载；
+    可在 config 中放 `analysis.my_custom_enabled = False` 关闭插件。
+    """
+    def decorator(cls: Type[AnalyzerBase]) -> Type[AnalyzerBase]:
+        if not isinstance(cls, type) or not issubclass(cls, AnalyzerBase):
+            raise TypeError("@register_analyzer 只能装饰 AnalyzerBase 子类")
+        plugin_name = name or getattr(cls, "name", None)
+        if not plugin_name or plugin_name == "base":
+            raise ValueError("插件分析器必须设置非空 name（不可为 'base'）")
+        cls.name = plugin_name
+        AnalyzerRegistry._plugins[plugin_name] = cls
+        return cls
+    return decorator
+
+
 class AnalyzerRegistry:
     """分析器注册中心
 
@@ -83,7 +108,12 @@ class AnalyzerRegistry:
         registry.register(MBTIAnalyzer(config))
         registry.register(SentimentAnalyzer(config))
         results = registry.run_all(messages)
+
+    v6.1.0：新增插件装饰器装载、能力自描述与逐分析器参数透传。
     """
+
+    # 类级插件表，供 @register_analyzer 注册自定义分析器
+    _plugins: Dict[str, Type[AnalyzerBase]] = {}
 
     def __init__(self):
         self._analyzers: Dict[str, AnalyzerBase] = {}
@@ -108,8 +138,39 @@ class AnalyzerRegistry:
         """列出所有已注册分析器"""
         return list(self._analyzers.keys())
 
+    def describe(self) -> List[Dict[str, str]]:
+        """返回已注册分析器的能力清单（供 doctor / MCP 状态自检使用）。"""
+        items = []
+        for name, analyzer in self._analyzers.items():
+            doc = (analyzer.__doc__ or "").strip()
+            items.append({
+                "name": name,
+                "version": getattr(analyzer, "version", ""),
+                "description": getattr(analyzer, "description", "") or
+                               (doc.splitlines()[0] if doc else ""),
+                "class": type(analyzer).__name__,
+            })
+        return items
+
+    def register_plugin_analyzers(self, config: Optional[Dict[str, Any]] = None) -> List[str]:
+        """装载通过 @register_analyzer 声明的插件分析器。
+
+        返回本次新装载的插件名；已注册或 `analysis.<name>_enabled=false` 的跳过。
+        """
+        cfg = (config or {}).get("analysis", {})
+        added: List[str] = []
+        for name, cls in self._plugins.items():
+            if name in self._analyzers:
+                continue
+            if cfg.get(f"{name}_enabled", True) is False:
+                continue
+            self.register(cls(config=config))
+            added.append(name)
+        return added
+
     def run_all(self, messages: List[Message], skip_invalid: bool = True,
-                progress_callback=None) -> Dict[str, AnalysisResult]:
+                progress_callback=None,
+                analyzer_kwargs: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, AnalysisResult]:
         """运行所有分析器
 
         Args:
@@ -119,12 +180,15 @@ class AnalyzerRegistry:
                 callback(event, name, index, total, elapsed)
                 event 为 "start" / "done" / "skip" / "error"，
                 elapsed 仅在 "done" 时有意义（秒）
+            analyzer_kwargs: 可选逐分析器参数（v6.1.0 新增），形如
+                {"topic": {"top_keywords": 10}}，透传给对应 analyze()
 
         Returns:
             {analyzer_name: AnalysisResult}
         """
         results: Dict[str, AnalysisResult] = {}
         total = len(self._analyzers)
+        kwargs_map = analyzer_kwargs or {}
         for index, (name, analyzer) in enumerate(self._analyzers.items(), 1):
             if progress_callback:
                 progress_callback("start", name, index, total, 0.0)
@@ -138,7 +202,7 @@ class AnalyzerRegistry:
                         continue
                     else:
                         raise ValueError(f"Validation failed for {name}")
-                result = analyzer.analyze(messages)
+                result = analyzer.analyze(messages, **kwargs_map.get(name, {}))
                 results[name] = result
                 if progress_callback:
                     progress_callback("done", name, index, total, time.time() - start)

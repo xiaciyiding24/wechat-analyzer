@@ -1,5 +1,20 @@
 # 微信聊天分析助手 - 版本变更日志
 
+## v6.1.0 (2026-12-30) - 统一引擎 + 批量分析 + 工程化加固
+
+### ✨ 新增
+- `core/config.py`：统一配置加载（安全默认值深合并、嵌套读取、布尔解析、密钥脱敏），CLI/MCP/工具模块同口径
+- `core/engine.py`：统一解析与分析引擎（`AnalysisBundle`、`validate_chat_text`、`parse_chat_text`、`analyze_text`、`analyze_messages`、`describe_capabilities`），CLI/MCP/批量分析共用一条链路
+- `AnalyzerRegistry` 插件 API：`@register_analyzer` 装饰器、`register_plugin_analyzers()`、`describe()`、逐分析器 `analyzer_kwargs` 透传
+- 批量分析与跨文件对比：CLI `analyze-batch`（第 16 个子命令）与 MCP `analyze_batch`（第 32 个工具）；逐文件 JSON/Markdown/CSV/HTML 报告 + 只含指标与高频主题词的聚合摘要（不落聊天正文与昵称）
+- `package.py --verify` zip 完整性/层级/必需资源/禁止文件校验；`clean.py --check` 增加目录层级检查；`run_tests.py --pytest`
+
+### 🔧 修复与优化
+- `run_tests.py` 不再将 pytest fixture / parametrize 用例误包成 `FunctionTestCase`（原 25 个 TypeError 假错误），改由 pytest 子进程执行，全量 0 错误
+- `scripts/mirofish_config.py`：`python-dotenv` 改为可选依赖，补齐 `Config.UPLOAD_FOLDER` 并将模拟数据目录移出技能包
+- `package.py` 保留 `LICENSE` 与全部词表/模板/测试，交付 zip 后自动二次校验
+- `tests/test_v500_doc_facts.py` 支持核对多个入口脚本的参数与 `core.engine` 函数名
+
 ## v6.0.0 (2026-11-07) - 话题地图 + MCP SDK 兼容 + 输出正确性
 
 ### ✨ 新增：话题地图分析器（第 12 个，`analyzers/topic_analyzer.py`）

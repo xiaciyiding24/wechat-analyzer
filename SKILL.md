@@ -2,20 +2,21 @@
 name: wechat-analyzer
 display_name: 微信聊天分析助手
 display_name_en: WeChat Analyzer
-description: 完全本地分析微信/QQ/iMessage/短信/邮件等聊天记录，生成话题地图、MBTI 与大五人格、情感趋势、关系健康度、群聊结构、隐私泄露与风险预警，支持四层融合回复预测、跨会话趋势对比、桌面微信捕获与 Markdown/CSV/HTML/JSON 导出。触发词：微信聊天分析、聊天记录分析、话题地图、MBTI分析、情感分析、隐私扫描、群聊分析、对话预测、导出聊天报告、捕获微信消息、帮我脱敏、聊天趋势、他是什么意思、下一步该怎么聊。
+description: 完全本地分析微信/QQ/iMessage/短信/邮件等聊天记录，生成话题地图、MBTI 与大五人格、情感趋势、关系健康度、群聊结构、隐私泄露与风险预警，支持四层融合回复预测、批量分析与跨文件对比、跨会话趋势对比、桌面微信捕获与 Markdown/CSV/HTML/JSON 导出。触发词：微信聊天分析、聊天记录分析、话题地图、MBTI分析、情感分析、隐私扫描、群聊分析、对话预测、批量分析聊天记录、导出聊天报告、捕获微信消息、帮我脱敏、聊天趋势、他是什么意思、下一步该怎么聊。
 description_zh: 隐私优先的本地聊天分析：话题地图、人格与情感洞察、隐私扫描、群聊与回复预测，零数据外传。
 description_en: Privacy-first local chat analysis with topic maps, personality and emotion insights, PII scanning, group analysis and reply prediction. No data leaves your machine.
 examples_zh:
 - "分析这段微信聊天记录，看看我们反复在聊什么、谁更爱聊"
 - "他最近回复变冷淡了，帮我看情感趋势和关系健康度"
 - "根据这段对话，预测他下一句大概会怎么回"
+- "批量分析这个文件夹里的多份聊天导出，对比关系健康度和隐私命中"
 examples_en:
 - "Analyze this WeChat conversation and show the recurring topics and who talks about what"
 - "Check the emotional trend and relationship health of this chat"
 - "Predict what they are most likely to reply next"
-version: 6.0.0
-author: "Skill of Me"
-allowed-tools: Bash, Read, Write, Edit, Glob, Grep
+version: 6.1.0
+author: user
+allowed-tools: Bash, Read, Glob, Grep
 tags:
 - wechat
 - chat-analysis
@@ -74,10 +75,11 @@ triggers:
 - "语音分析"
 - "环境自检"
 - "MCP分析"
-license: MIT
+- "批量分析"
+- "多份聊天记录对比"
 ---
 
-# 微信聊天分析助手 v6.0.0
+# 微信聊天分析助手 v6.1.0
 
 **本地、隐私优先的聊天分析技能。** 全部计算在本机完成；默认不发起任何外部网络请求。
 
@@ -92,9 +94,11 @@ license: MIT
 
 | 项目 | 当前事实 |
 |---|---|
-| 分析器 | `12 个分析器`：mbti / bigfive / sentiment / risk / scenario / pattern / inference / interpretation / relationship / group / privacy / topic |
-| CLI | `15 个子命令`，入口 `scripts/main.py` |
-| MCP | `MCP Server 31 工具`（stdio，兼容 mcp 1.x 与 2.x），入口 `mcp_server.py` |
+| 分析器 | `12 个分析器`：mbti / bigfive / sentiment / risk / scenario / pattern / inference / interpretation / relationship / group / privacy / topic；支持 `@register_analyzer` 插件扩展 |
+| CLI | `16 个子命令`，入口 `scripts/main.py` |
+| MCP | `MCP Server 32 工具`（stdio，兼容 mcp 1.x 与 2.x），入口 `mcp_server.py` |
+| 引擎 | `core/config.py` 统一配置 + `core/engine.py` 统一解析/执行链路，CLI 与 MCP 同口径 |
+| 批量 | `analyze-batch` / MCP `analyze_batch`：多文件逐份报告 + 跨文件指标对比（不落聊天正文） |
 | 预测 | Rule + RAG + MiroFish + HistoryAware 四层融合，动态权重 |
 | 导出 | JSON / HTML（单文件离线）/ Markdown / CSV |
 | 隐私 | 100% 本地计算；运行时数据落系统临时目录；发往 LLM 前自动脱敏 |
@@ -115,6 +119,7 @@ license: MIT
 | 训练个性化回复画像 | MCP `train_reply_predictor` | — |
 | 对比两次分析 / 趋势 | `session --compare` | MCP `compare_analysis_sessions` |
 | 导出报告 | `analyze-v2` 加导出参数 | MCP `export_chat_report` |
+| 一次分析多份聊天导出 / 跨文件对比 | `analyze-batch` | MCP `analyze_batch` |
 | 不想复制粘贴，直接读微信桌面端 | `capture`（仅 Windows） | MCP `capture_clipboard` / `capture_wechat_window` |
 | 环境报错 / 首次安装 | `doctor` | MCP `get_skill_status` |
 | 日历事件 / 定时任务 / Web 界面 | `calendar` / `schedule` / `serve`（v1 兼容命令） | — |
@@ -182,6 +187,7 @@ python scripts/main.py capture --source window                 # Windows 微信�
 python scripts/main.py report-v2 --format markdown             # 用最近结果重出报告
 python scripts/main.py demo                                    # 内置示例一键体验
 python scripts/main.py voice                                   # 语音/打字交互
+python scripts/main.py analyze-batch ./exports --format markdown csv  # 批量分析 + 跨文件对比
 ```
 
 全局开关 `--debug` 放在子命令前后均可，用于查看完整堆栈。
@@ -190,12 +196,12 @@ python scripts/main.py voice                                   # 语音/打字�
 
 以 stdio 方式启动：`python mcp_server.py`。客户端配置模板见 `@templates/mcp-config.json`。
 
-31 个工具按用途分组：
+32 个工具按用途分组：
 
 - **聊天分析（13）**：`analyze_chat`、`get_mbti_analysis`、`get_bigfive_analysis`、`get_sentiment_analysis`、`get_risk_analysis`、`get_relationship_health`、`get_scenario`、`get_pattern_analysis`、`get_inference_analysis`、`get_interpretation_analysis`、`get_group_analysis`、`get_topic_analysis`、`scan_privacy`
 - **AI 洞察（6）**：`ai_personality_insight`、`ai_emotion_narrative`、`ai_relationship_advice`、`ai_risk_interpretation`、`ai_prediction_explanation`、`ai_insight_from_chat`
 - **预测与画像（3）**：`predict_reply`、`train_reply_predictor`、`get_prediction_profile`
-- **导入导出（2）**：`import_chat_from_text`、`export_chat_report`
+- **导入导出与批量（3）**：`import_chat_from_text`、`export_chat_report`、`analyze_batch`
 - **会话趋势（3）**：`save_analysis_session`、`list_analysis_sessions`、`compare_analysis_sessions`
 - **桌面捕获（3）**：`capture_clipboard`、`capture_wechat_window`、`get_desktop_status`
 - **系统（1）**：`get_skill_status`
@@ -225,6 +231,8 @@ python scripts/main.py voice                                   # 语音/打字�
 | `desktop_capture.enabled` | `true` | 桌面捕获（仅 Windows） |
 | `voice.enabled` | `true` | 语音交互，无麦克风自动降级文本 |
 | `session_memory.max_snapshots` | `50` | 快照保留条数 |
+| `analysis.batch_enabled` | `true` | 批量分析开关 |
+| `batch.max_files` | `50` | 单次批量处理文件上限 |
 
 常用环境变量：`WECHAT_ANALYZER_DATA_DIR`（运行时数据目录）、`DEEPSEEK_API_KEY`（AI 洞察，优先级最高）、`LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL`（OpenAI 兼容端点）。
 
@@ -254,7 +262,7 @@ CLI 出错时默认输出中文"原因 + 解决"提示，退出码 `1`；Ctrl+C 
 
 - `@references/INDEX.md` — 高级功能索引与概念解释
 - `@references/cli-reference.md` — CLI 全部子命令、参数、输入输出契约
-- `@references/mcp-tools.md` — 31 个 MCP 工具的参数与返回格式
+- `@references/mcp-tools.md` — 32 个 MCP 工具的参数与返回格式
 - `@references/input-formats.md` — 各平台粘贴格式、解析规则与常见陷阱
 - `@references/config-reference.md` — `config.json` 逐字段说明与调优建议
 - `@references/error-handling.md` — 错误码、降级矩阵与边界案例
@@ -273,20 +281,29 @@ CLI 出错时默认输出中文"原因 + 解决"提示，退出码 `1`；Ctrl+C 
 ```bash
 python clean.py --check      # 退出码 1 表示有残留
 python clean.py              # 清理 .pyc / .db / 缓存（含嵌套 __pycache__ 目录）
-python package.py --list     # 预览打包清单（含层级检查）
-python package.py            # 生成 dist/wechat-analyzer.zip
+python package.py --list                       # 预览打包清单（含层级检查）
+python package.py                              # 生成 dist/wechat-analyzer.zip
+python package.py --verify dist/wechat-analyzer.zip  # 校验 zip 完整性与必需资源
 ```
 
-包内不得含 `.pyc`、`.db`、`.env`、运行时聊天数据或二进制产物。
+包内不得含 `.pyc`、`.db`、`.env`、`LICENSE`（无扩展名文件，平台拒绝）、运行时聊天数据或二进制产物；全部词表/模板/测试均包含。
 直接运行 `python -m unittest` 会在子目录生成 `__pycache__`；请改用 `python run_tests.py`，或先设置 `PYTHONDONTWRITEBYTECODE=1`。
 
 ## 11. 已知问题
 
-- `scripts/mirofish_config.py` 顶层依赖 `python-dotenv`（未列入任何 requirements），且 `Config.UPLOAD_FOLDER` 从未定义；`scripts/mirofish_services_*.py` 属遗留死代码，当前 CLI/MCP 无入口引用。不要尝试直接导入这些模块，详见 `RUNBOOK.md` 与 `FAQ.md`。
+- `scripts/mirofish_config.py` 的 `python-dotenv` 已改为可选依赖，`Config.UPLOAD_FOLDER` 已补齐并指向运行时数据目录；但 `scripts/mirofish_services_*.py` 仍属遗留死代码，当前 CLI/MCP 无入口引用，详见 `RUNBOOK.md` 与 `FAQ.md`。
 - Web 仪表盘为 v1.2.0 的 Flask 版，仅监听 `127.0.0.1` 且无鉴权；不要绑定公网地址。
+
+## 🆕 v6.1.0 统一引擎 + 批量分析 + 工程化加固
+
+- **统一配置与执行引擎**：新增 `core/config.py`（安全默认值深合并、嵌套读取、密钥脱敏）与 `core/engine.py`（`AnalysisBundle` / `parse_chat_text` / `analyze_text` / `analyze_messages` / `describe_capabilities`）；CLI、MCP 与批量分析收敛到同一条解析/执行链路，消除双入口口径漂移。
+- **插件式扩展**：`AnalyzerRegistry` 新增 `@register_analyzer` 装饰器、`register_plugin_analyzers()`、`describe()` 与逐分析器 `analyzer_kwargs` 透传，第三方分析器无需修改 `analyzers/__init__.py`。
+- **批量分析与跨文件对比**：新增 CLI `analyze-batch` 与 MCP `analyze_batch`；支持多文件/目录批量导入，逐文件输出 JSON/Markdown/CSV/HTML 报告，聚合摘要只含指标数值与高频主题词（不含聊天正文与昵称），产物落在运行时数据目录 `batch/`。
+- **质量与交付加固**：修复 `run_tests.py` 将 pytest fixture/parametrize 用例误包成 `FunctionTestCase` 导致的 25 个假错误；`scripts/mirofish_config.py` 移除硬依赖并补齐 `UPLOAD_FOLDER`；`package.py` 增加 zip 完整性与必需资源校验、`--verify` 模式并保留 `LICENSE`；`clean.py --check` 同时检查目录层级。
 
 ## 12. 版本历史
 
+- **v6.1.0** 统一核心引擎 + 插件式分析器注册 + 批量分析与跨文件对比（CLI 15 → 16 子命令、MCP 31 → 32 工具）+ 测试运行器/遗留配置/打包校验加固
 - **v6.0.0** 话题地图 + MCP SDK 兼容：新增 `topic_analyzer`（TF-IDF 关键词 / 语义主题 / 说话人关注点 / 分段切换 / 冷热变化 / 无 jieba 词表降级）+ 新增 `get_topic_analysis`（30 → 31 工具）+ 兼容 mcp 1.x/2.x + JSON 超限不再产生半截输出
 - **v5.0.0** 隐私扫描 + 群聊多主体 + 跨会话趋势 + 多格式导出；粘贴解析与 self/other 口径治本；运行产物移出技能包；MCP 18 → 30 工具 / CLI 15 子命令
 - **v4.0.0** 桌面微信捕获 + 历史感知个性化预测 + 马尔可夫链与回复时间模式

@@ -107,6 +107,15 @@
 | `web_server.host` | `127.0.0.1` | **不要绑定公网网卡** |
 | `server.default_port` | `5000` | Web 服务端口 |
 
+## 批量分析（v6.1.0）
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `analysis.batch_enabled` | `true` | 批量分析总开关 |
+| `batch.max_files` | `50` | 单次批量处理文件上限（MCP 默认 20） |
+| `batch.default_formats` | `["json"]` | 逐文件报告默认格式，可选 json/markdown/csv/html |
+| `batch.pattern` | `"*.txt"` | 目录扫描通配符 |
+
 ## 调优建议
 
 - 隐私优先场景：保持 `llm.enabled=false`、`mirofish.enabled=false`、`privacy_scan.mask_before_llm=true`。

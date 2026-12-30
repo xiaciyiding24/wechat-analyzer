@@ -1,6 +1,6 @@
 {
   "app_name": "微信聊天分析助手 + 桌面捕获 + 个性化预测",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "data_dir": "data",
   "reports_dir": "data/reports",
   "db_path": "data/sessions/chat_history.db",
@@ -27,7 +27,14 @@
     "relationship_enabled": true,
     "group_enabled": true,
     "privacy_scan_enabled": true,
-    "topic_enabled": true
+    "topic_enabled": true,
+    "batch_enabled": true
+  },
+  "batch": {
+    "max_files": 50,
+    "default_formats": ["json"],
+    "pattern": "*.txt",
+    "description": "v6.1.0 批量分析：一次处理多份导出文件，输出逐文件报告与只含指标的跨文件对比摘要；产物统一落在运行时数据目录/batch"
   },
   "topic": {
     "top_keywords": 20,

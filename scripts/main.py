@@ -64,10 +64,9 @@ def _safe_emoji(text: str) -> str:
 # ============== v1.2.0 兼容层 ==============
 
 def load_config():
-    """加载配置文件"""
-    config_path = Path(__file__).resolve().parent.parent / "config.json"
-    with open(config_path, 'r', encoding='utf-8') as f:
-        return json.load(f)
+    """加载配置文件（v6.1.0 统一走 core.config，与 MCP 同口径）"""
+    from core.config import load_config as _load_config
+    return _load_config()
 
 
 def is_llm_configured(config):
@@ -502,21 +501,27 @@ def cmd_session(args):
     return _cmd_session_impl(args, load_config())
 
 
+def cmd_analyze_batch(args):
+    """v6.1.0 批量分析多份聊天导出并生成跨文件对比摘要。"""
+    from scripts.batch_analyzer import cmd_batch as _cmd_batch_impl
+    return _cmd_batch_impl(args, load_config())
+
+
 def _run_v2_analysis(messages, raw_messages, config, dm, cm, args):
     """v2 分析主流程（analyze-v2 与 capture 共用，避免两条路结果不一致）"""
-    from analyzers import create_default_registry
+    from core.engine import analyze_messages
 
     msg_count = len(messages)
     if msg_count > 500:
         print(f"提示：共 {msg_count} 条消息，建议单次分析不超过 500 条。")
     print(f"\n已解析 {msg_count} 条消息，运行 v2 分析器...")
 
-    # 创建分析器注册中心
-    registry = create_default_registry(config)
-    print(f"已注册 {len(registry.list())} 个分析器: {', '.join(registry.list())}")
-
-    # 运行所有分析器（v2.1.0：带进度反馈）
-    results = registry.run_all(messages, progress_callback=_make_progress_callback())
+    # v6.1.0：统一走 core.engine，与 MCP / 批量分析共享同一条执行链路
+    bundle = analyze_messages(messages, config=config,
+                              progress_callback=_make_progress_callback())
+    results = bundle.results
+    print(f"已注册 {bundle.meta.get('analyzers_registered', len(results))} 个分析器: "
+          f"{', '.join(results.keys())}")
 
     # 可选：AI 深度洞察（v5.0.0 接线。默认关，--ai 或 config.ai_insight.attach_to_cli 才发请求）
     insights = _maybe_attach_insights(results, messages, config, args)
@@ -1262,6 +1267,25 @@ def cmd_doctor(args):
     except Exception as e:
         check("报告导出格式", False, str(e)[:80], "检查 scripts/report_exporters.py")
 
+    # v6.1.0：统一引擎与批量分析链路自检
+    try:
+        from core.engine import describe_capabilities
+        caps = describe_capabilities(config)
+        check(f"统一引擎能力自描述（{caps['analyzer_count']} 分析器）",
+              caps["version"] == __version__ and caps["analyzer_count"] >= 12,
+              "", "检查 core/engine.py 与 core/version.py 口径")
+    except Exception as e:
+        check("统一引擎能力自描述", False, str(e)[:80], "检查 core/engine.py")
+
+    try:
+        from scripts.batch_analyzer import discover_chat_files, summarize
+        files, _warnings = discover_chat_files([str(Path(__file__).resolve().parent)])
+        check("批量分析模块", isinstance(summarize([]), dict),
+              f"当前 scripts/ 下发现 {len(files)} 个可分析文件",
+              "检查 scripts/batch_analyzer.py")
+    except Exception as e:
+        check("批量分析模块", False, str(e)[:80], "检查 scripts/batch_analyzer.py")
+
     # 汇总
     print(f"\n{'='*50}")
     if not problems:
@@ -1416,6 +1440,7 @@ def main():
   python scripts/main.py predict-v2 --input 1.txt [--seed 42]  # 三层融合预测
   python scripts/main.py graph-stats            # 查看 MiroFish 图谱
   python scripts/main.py analyze --paste        # v1.2.0 兼容（保留）
+  python scripts/main.py analyze-batch ./exports --format markdown csv
   python scripts/main.py version                # 版本信息
 
 首次使用请先运行:
@@ -1548,6 +1573,19 @@ def main():
 
     version_parser = subparsers.add_parser('version', help='[v2] 版本信息')
     version_parser.set_defaults(func=cmd_version)
+
+    # ========= v6.1.0 批量分析 =========
+    batch_parser = subparsers.add_parser('analyze-batch', help='[v6.1.0] 批量分析多个聊天文件并生成跨文件对比')
+    batch_parser.add_argument('input', nargs='*', help='聊天文件或目录（可多个）')
+    batch_parser.add_argument('--glob', help='补充一个目录路径')
+    batch_parser.add_argument('--pattern', default='*.txt', help='目录匹配模式（默认 *.txt）')
+    batch_parser.add_argument('--format', nargs='+', default=['json'],
+                              choices=['json', 'markdown', 'md', 'csv', 'html'],
+                              help='逐文件报告格式（默认 json）')
+    batch_parser.add_argument('--output-dir', help='输出目录（默认运行时数据目录/batch）')
+    batch_parser.add_argument('--max-files', type=int, help='最大处理文件数')
+    batch_parser.add_argument('--platform', default='auto', help='导入平台，默认 auto')
+    batch_parser.set_defaults(func=cmd_analyze_batch)
 
     # v2.1.0：无参数启动进入交互式向导（-h/--help 行为不变）
     if len(sys.argv) == 1:

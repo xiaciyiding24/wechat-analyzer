@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-wechat-analyzer MCP Server v6.0.0
+wechat-analyzer MCP Server v6.1.0
 ================================
 
 把微信聊天分析能力通过 MCP 协议暴露给 Claude Code / Qoder 客户端。
@@ -9,7 +9,7 @@ wechat-analyzer MCP Server v6.0.0
 兼容 mcp 1.x（`mcp.server.fastmcp.FastMCP`）与 2.x（`mcp.server.mcpserver.MCPServer`）；
 `get_skill_status()` 里的 `mcp_sdk_generation` 会标明当前跑在哪一代。
 
-支持的能力（按工具分类，共 31 个工具；`get_skill_status` 会实时反查真实名单）：
+支持的能力（按工具分类，共 32 个工具；`get_skill_status` 会实时反查真实名单）：
 
 1. 聊天分析类（规则引擎，全程本地）：
    - analyze_chat           完整分析（MBTI/大五/情感/风险/关系/推演/群聊/隐私/话题）
@@ -39,8 +39,9 @@ wechat-analyzer MCP Server v6.0.0
    - train_reply_predictor    用真实聊天记录训练并落盘个性化画像
    - get_prediction_profile   查看画像积累程度
 
-4. 数据导入类：
+4. 数据导入与批量类：
    - import_chat_from_text  从文本导入聊天记录（微信/QQ/iMessage/JSON/CSV…）
+   - analyze_batch          批量分析多份聊天导出并生成跨文件指标摘要（v6.1.0）
 
 5. 报告与会话趋势类：
    - export_chat_report     导出 Markdown / CSV / HTML / JSON 文件
@@ -200,15 +201,9 @@ def _module_error(name: str) -> str:
 
 
 def _load_config() -> Dict[str, Any]:
-    """加载 config.json。"""
-    for p in ["config.json", str(SCRIPT_DIR / "config.json")]:
-        if os.path.isfile(p):
-            try:
-                with open(p, "r", encoding="utf-8") as f:
-                    return json.load(f)
-            except Exception:
-                pass
-    return {}
+    """加载 config.json（v6.1.0 统一走 core.config，与 CLI 同口径）。"""
+    from core.config import load_config
+    return load_config()
 
 
 def _parse_chat_text(text: str, platform: str = "auto") -> List[Any]:
@@ -226,33 +221,19 @@ def _parse_chat_text_with_meta(text: str,
     解析为空时，退回最简行格式。meta 里的 detected_platform 是调用方
     （CLI / MCP 工具）判断"到底按哪个平台解析的"唯一依据。
     """
+    # v6.1.0：解析逻辑收敛到 core.engine，CLI / MCP / 批量分析共用
+    try:
+        from core.engine import parse_chat_text
+        return parse_chat_text(text, platform=platform)
+    except Exception as e:  # noqa: BLE001 - 极端情况下退回本地兜底
+        log.debug(f"core.engine 解析失败，回退最简解析: {e}")
     meta: Dict[str, Any] = {
         "detected_platform": platform or "auto",
         "parser": "simple_lines",
         "with_timestamp": 0,
     }
-    if not text or not text.strip():
+    if not text or not text.strip() or core_message["Message"] is None:
         return [], meta
-    if core_message["Message"] is None:
-        return [], meta
-
-    importer_cls = multi_source.get("MultiSourceImporter")
-    if importer_cls is not None:
-        try:
-            importer = importer_cls()
-            result = importer.import_text(text, platform=platform)
-            if result.success and result.messages:
-                messages = importer.to_core_messages(result.messages)
-                if messages:
-                    meta["detected_platform"] = (result.metadata or {}).get(
-                        "detected_platform", meta["detected_platform"])
-                    meta["parser"] = "multi_source"
-                    meta["with_timestamp"] = sum(
-                        1 for m in messages if getattr(m, "timestamp", None) is not None)
-                    return messages, meta
-        except Exception as e:  # noqa: BLE001 - 解析失败必须回退而不是中断
-            log.debug(f"MultiSourceImporter 解析失败，回退最简解析: {e}")
-
     messages = _parse_simple_lines(text)
     meta["detected_platform"] = "simple" if platform in (None, "auto") else platform
     meta["with_timestamp"] = sum(
@@ -387,19 +368,16 @@ async def _analyze_chat_text(chat_text: str,
     """
     if analyzers_init["create_default_registry"] is None:
         return None, [], {}, _module_error("analyzers")
-    messages, meta = _parse_chat_text_with_meta(chat_text, platform)
-    if not messages:
-        return None, [], {}, "❌ 无法解析聊天内容，请使用格式: '发送者: 内容'（每行一条）"
     try:
-        registry = analyzers_init["create_default_registry"](_load_config())
-        results = await asyncio.to_thread(registry.run_all, messages)
+        from core.engine import analyze_text
+        bundle = await asyncio.to_thread(analyze_text, chat_text, platform, _load_config())
     except Exception as e:  # noqa: BLE001
-        return None, messages, meta, f"❌ 分析异常: {str(e)[:200]}"
-    plain = {
-        name: (result.to_dict() if hasattr(result, "to_dict") else result)
-        for name, result in results.items()
-    }
-    return plain, messages, meta, ""
+        return None, [], {}, f"❌ 分析异常: {str(e)[:200]}"
+    if not bundle.messages:
+        return None, [], bundle.meta, "❌ 无法解析聊天内容，请使用格式: '发送者: 内容'（每行一条）"
+    if bundle.errors and len(bundle.errors) == len(bundle.results) and not bundle.results:
+        return None, bundle.messages, bundle.meta, "❌ 分析异常: 所有分析器均未产出结果"
+    return bundle.result_dicts(), bundle.messages, bundle.meta, ""
 
 
 def _messages_as_text(messages: List[Any], limit: int = 200) -> str:
@@ -442,6 +420,54 @@ async def analyze_chat(chat_text: str = "", export_format: str = "summary",
     if export_format == "json":
         return _json(results, 20000)
     return _format_summary(results, messages)
+
+
+@server.tool()
+async def analyze_batch(paths: str = "", directory: str = "",
+                        pattern: str = "*.txt", formats: str = "json",
+                        max_files: int = 20) -> str:
+    """批量分析多份聊天导出文件并返回跨文件指标对比（v6.1.0）。
+
+    全程本地计算；产物落在运行时数据目录，摘要不含聊天正文与参与人昵称。
+
+    Args:
+        paths: 文件或目录路径列表，用逗号或换行分隔
+        directory: 可选，单个待扫描目录（与 paths 可同时使用）
+        pattern: 目录扫描通配符（默认 *.txt）
+        formats: 逐文件导出格式，逗号分隔，可选 json/markdown/csv/html
+        max_files: 最大处理文件数（默认 20）
+    """
+    inputs = [p.strip() for p in re.split(r"[,\n]", paths or "") if p.strip()]
+    if directory and directory.strip():
+        inputs.append(directory.strip())
+    if not inputs:
+        return "❌ 请提供 paths 或 directory 参数（至少一个聊天文件或目录）"
+    fmt_list = [f.strip() for f in (formats or "json").split(",") if f.strip()]
+    try:
+        from core.data_paths import resolve_data_dir
+        from scripts.batch_analyzer import run_batch
+        out_dir = resolve_data_dir() / "batch"
+        summary = await asyncio.to_thread(
+            run_batch, inputs, _load_config(), out_dir, tuple(fmt_list),
+            pattern or "*.txt", int(max_files or 20), "auto")
+        # 路径清单与逐文件指标是核心；聊天正文不进入返回载荷
+        return _json({
+            "success": True,
+            "version": VERSION,
+            "summary": summary["summary"],
+            "warnings": summary["warnings"],
+            "output_dir": summary["output_dir"],
+            "summary_path": summary["summary_path"],
+            "summary_markdown_path": summary["summary_markdown_path"],
+            "files": [
+                {"name": r["name"], "status": r["status"],
+                 "error": r["error"], "metrics": r["metrics"]}
+                for r in summary["records"]
+            ],
+            "disclaimer": summary["disclaimer"],
+        }, 12000)
+    except Exception as e:  # noqa: BLE001
+        return f"❌ 批量分析异常: {str(e)[:200]}"
 
 
 @server.tool()

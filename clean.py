@@ -122,6 +122,16 @@ def find_leftovers() -> list:
         leftovers.extend(f for f in PROJECT_ROOT.rglob(pattern) if f.is_file())
     leftovers.extend(d for d in PROJECT_ROOT.rglob("__pycache__") if d.is_dir())
     leftovers.extend(d for d in PROJECT_ROOT.rglob(".pytest_cache") if d.is_dir())
+    # v6.1.0：两级目录约束 —— 根目录/一级子目录/文件，不允许更深嵌套
+    for d in PROJECT_ROOT.rglob("*"):
+        if not d.is_dir():
+            continue
+        parts = d.relative_to(PROJECT_ROOT).parts
+        if any(p in (".git", "dist", "__pycache__", ".pytest_cache") or p.startswith(".")
+               for p in parts):
+            continue
+        if len(parts) > 1:
+            leftovers.append(d)
     return sorted(set(leftovers))
 
 
@@ -140,7 +150,7 @@ def main():
         for f in leftovers:
             print(f.relative_to(PROJECT_ROOT))
         if leftovers:
-            print(f"\n⚠️ 发现 {len(leftovers)} 项二进制残留，上传前请先运行 python clean.py")
+            print(f"\n⚠️ 发现 {len(leftovers)} 项残留/层级超限目录，上传前请先运行 python clean.py")
             sys.exit(1)
         print("✅ 无二进制残留，可上传")
         sys.exit(0)

@@ -28,23 +28,9 @@ def get_logger(name: str, level: int = logging.INFO) -> logging.Logger:
 
 
 def load_config(config_path: Optional[Path] = None) -> Dict[str, Any]:
-    """加载 config.json
-
-    Args:
-        config_path: 配置文件路径，默认 <项目根>/config.json
-
-    Returns:
-        配置字典
-    """
-    if config_path is None:
-        # 项目根目录
-        config_path = Path(__file__).resolve().parent.parent / "config.json"
-
-    if not config_path.exists():
-        return {}
-
-    with open(config_path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    """加载 config.json（v6.1.0 委托给 core.config 单一入口）。"""
+    from core.config import load_config as _load_config
+    return _load_config(config_path)
 
 
 # ============== 中文停用词 ==============

@@ -1,4 +1,4 @@
-# MCP 工具参考（31 个工具）
+# MCP 工具参考（32 个工具）
 
 启动：`python mcp_server.py`（stdio）。兼容 mcp 1.x `FastMCP` 与 2.x `MCPServer`，实际代际由 `get_skill_status` 的 `mcp_sdk_generation` 上报。
 
@@ -51,12 +51,15 @@
 | `train_reply_predictor` | `chat_text=''` | 从真实聊天训练并落盘个性化画像 |
 | `get_prediction_profile` | 无 | 查看画像积累程度与样本数 |
 
-## 4. 导入导出类（2）
+## 4. 导入导出与批量类（3）
 
 | 工具 | 参数 | 说明 |
 |---|---|---|
 | `import_chat_from_text` | `chat_text=''`, `source_format='auto'` | 微信/QQ/iMessage/CSV/JSON 等格式识别 |
 | `export_chat_report` | `chat_text=''`, `export_format='markdown'`, `output_path=''`, `platform='auto'` | 支持 markdown/csv/html/json；`output_path` 为空时返回内容而非写文件 |
+| `analyze_batch` | `paths=''`, `directory=''`, `pattern='*.txt'`, `formats='json'`, `max_files=20` | 批量分析多文件/目录，返回跨文件指标摘要与输出路径（不含聊天正文） |
+
+`paths` 支持逗号或换行分隔的多个路径；`formats` 支持 `json/markdown/csv/html` 逗号分隔；产物落在 `WECHAT_ANALYZER_DATA_DIR/batch`。
 
 ## 5. 会话趋势类（3）
 

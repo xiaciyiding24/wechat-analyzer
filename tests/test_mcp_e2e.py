@@ -241,6 +241,8 @@ def test_declares_expected_tools(client):
         "compare_analysis_sessions",
         # v6.0.0 新增
         "get_topic_analysis",
+        # v6.1.0 新增
+        "analyze_batch",
     }
     missing = expected - tools
     assert not missing, f"MCP 工具缺失: {sorted(missing)}"
@@ -434,6 +436,23 @@ def test_clipboard_capture_short_window(client):
 # ============================================================================
 # 系统类
 # ============================================================================
+
+@requires_mcp_sdk
+def test_analyze_batch_tool(client, tmp_path):
+    """v6.1.0：批量工具必须返回跨文件摘要与落盘路径，且不含聊天正文。"""
+    f1 = tmp_path / "chat_one.txt"
+    f2 = tmp_path / "chat_two.txt"
+    f1.write_text(SAMPLE_CHAT, encoding="utf-8")
+    f2.write_text(SAMPLE_CHAT + "\n我: 手机 13812345678 记一下\n", encoding="utf-8")
+    out = client.call_tool("analyze_batch", {"paths": str(tmp_path), "pattern": "*.txt",
+                                             "formats": "json"}, timeout=120)
+    data = json.loads(out)
+    assert data["success"] is True, out[:400]
+    assert data["summary"]["files_ok"] == 2, out[:400]
+    assert data["summary"]["total_privacy_hits"] >= 1, out[:400]
+    assert "13812345678" not in out, "批量摘要泄露了聊天正文"
+    assert os.path.isfile(data["summary_markdown_path"])
+
 
 @requires_mcp_sdk
 def test_skill_status_reports_consistent_version(client):

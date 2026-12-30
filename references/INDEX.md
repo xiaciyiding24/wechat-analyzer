@@ -4,8 +4,8 @@
 
 | 文档 | 用途 | 何时读 |
 |---|---|---|
-| [cli-reference.md](cli-reference.md) | CLI 15 个子命令的完整参数、输入输出与退出码 | 需要用命令行执行分析/预测/导出时 |
-| [mcp-tools.md](mcp-tools.md) | MCP Server 31 个工具的参数签名与返回约定 | 通过 MCP 客户端调用时 |
+| [cli-reference.md](cli-reference.md) | CLI 16 个子命令的完整参数、输入输出与退出码 | 需要用命令行执行分析/预测/导出时 |
+| [mcp-tools.md](mcp-tools.md) | MCP Server 32 个工具的参数签名与返回约定 | 通过 MCP 客户端调用时 |
 | [input-formats.md](input-formats.md) | 各平台粘贴格式、解析规则与常见陷阱 | 用户粘贴内容解析不出来时 |
 | [config-reference.md](config-reference.md) | `config.json` 逐字段说明与调优建议 | 需要调整分析开关、隐私或预测参数时 |
 | [error-handling.md](error-handling.md) | 错误映射、降级矩阵与边界案例 | 命令报错或结果异常时 |
@@ -15,6 +15,9 @@
 
 | 术语 | 通俗解释 | 缺失后果 |
 |---|---|---|
+| 统一引擎 | `core/config.py` + `core/engine.py`，CLI/MCP/批量共用同一条配置、解析、分析链路 | 双入口各自实现时口径会漂移 |
+| 插件分析器 | 用 `@register_analyzer` 声明自定义分析器，无需改动内置注册表 | 扩展需侵入式修改 `analyzers/__init__.py` |
+| 批量分析 | 一次处理多份聊天导出，输出逐文件报告 + 只含指标的跨文件对比 | 需逐份手工运行并自行汇总 |
 | jieba | 中文分词器，把"我今天很开心"切成"我/今天/很/开心" | 核心功能仍可用，人格/情感准确率下降；话题地图降级为内置词表最长匹配并降低置信度 |
 | RAG | 本地记忆库，基于历史对话做检索增强预测 | 预测回退到规则层，分析功能不受影响；首次使用需联网下载 embedding 模型 |
 | MiroFish | 多智能体模拟，生成多个候选回复并投票 | 默认关闭，不影响核心分析 |

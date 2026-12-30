@@ -25,6 +25,7 @@ _NON_TOOL_TOKENS = {
     "data_source_importer", "clipboard_monitor", "wechat_window_reader",
     "history_aware_predictor", "report_exporters", "ai_insight_engine",
     "data_manager", "llm_analyzer", "text_analyzer", "mcp_server",
+    "analyze_text", "analyze_messages",  # core.engine 函数，非 MCP 工具
 }
 
 _TOOL_PREFIXES = ("get_", "ai_", "capture_", "analyze_", "predict_",
@@ -103,9 +104,16 @@ class TestFactsFromCode(unittest.TestCase):
             self.assertIn(token, tools, f"SKILL.md 提到 MCP 工具 {token}，代码里没有")
 
     def test_documented_cli_flags_exist(self):
-        src = (ROOT / "scripts" / "main.py").read_text(encoding="utf-8")
+        # v6.1.0：SKILL.md 也会提到 package.py / clean.py / run_tests.py 的开关，
+        # 因此对所有命令行入口统一核对，不再只查 scripts/main.py。
+        entry_sources = "\n".join(
+            (ROOT / name).read_text(encoding="utf-8")
+            for name in ("scripts/main.py", "package.py", "clean.py",
+                         "run_tests.py", "scripts/batch_analyzer.py")
+        )
         for flag in set(re.findall(r"`(--[a-z][a-z-]+)`", _current_body())):
-            self.assertIn(f"'{flag}'", src, f"SKILL.md 提到 {flag}，CLI 没有这个参数")
+            self.assertTrue(f"'{flag}'" in entry_sources or f'"{flag}"' in entry_sources,
+                            f"SKILL.md 提到 {flag}，但没有任何入口脚本定义该参数")
 
 
 class TestDocHygiene(unittest.TestCase):

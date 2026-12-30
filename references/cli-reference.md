@@ -1,4 +1,4 @@
-# CLI 参考（15 个子命令）
+# CLI 参考（16 个子命令）
 
 入口：`python scripts/main.py <子命令> [参数]`（从技能根目录执行）。
 全局参数 `--debug` 可放在子命令前后任意位置，用于输出完整堆栈。
@@ -121,6 +121,21 @@ python scripts/main.py report-v2 --format markdown --output r.md
 | `schedule` | `--list` / `--add` / `--remove NAME` / `--enable NAME` / `--disable NAME`、`--name`、`--period`、`--chat-id` | 定时任务 |
 | `serve` | `--port N` | Flask Web 界面，仅监听 `127.0.0.1`，无鉴权 |
 | `calendar` | `--list` / `--upcoming`、`--days N`、`--type`、`--importance high\|medium\|low` | 日历事件 |
+
+## 9. analyze-batch（v6.1.0 批量分析）
+
+`python scripts/main.py analyze-batch [文件/目录 ...] [--glob DIR] [--pattern *.txt] [--format json markdown csv html] [--output-dir DIR] [--max-files N] [--platform auto]`
+
+| 参数 | 说明 |
+|---|---|
+| 位置参数 | 多个聊天文件或目录；省略时扫描当前目录 |
+| `--glob` / `--pattern` | 补充目录与目录内通配符（默认 `*.txt`） |
+| `--format` | 逐文件报告格式，可多选；默认 `json` |
+| `--output-dir` | 输出目录，默认 `resolve_data_dir()/batch`（不写技能包） |
+| `--max-files` | 文件上限，默认取 `config.batch.max_files`（50） |
+| `--platform` | 导入平台，默认 `auto` |
+
+产物：`batch_summary.json` + `batch_summary.md` 聚合摘要（仅指标与高频主题词，不含聊天正文与昵称）；逐文件报告按 `<文件名>_result.json` / `_report.md` / `_metrics.csv` / `_report.html` 落盘。存在失败文件时退出码为 `1`。
 
 ## 退出码与错误
 

@@ -550,10 +550,11 @@ CSV 用 `utf-8-sig`（Windows Excel 双击不乱码），Markdown 不带 BOM。
 
 ### Q48: 报 `ModuleNotFoundError: No module named 'dotenv'`？
 
-**答**：只有在你直接导入 `scripts/mirofish_services_*.py` 时才会碰到。
-这批模块在当前版本是**没有被任何入口引用**的遗留代码（CLI 和 MCP 都不导入），
-`python-dotenv` 也没写进 requirements。主流程不受影响；要用这套模拟服务需自行
-`pip install python-dotenv` 并补齐其中的 `Config`。详见 [RUNBOOK.md](RUNBOOK.md) 的"已知问题"。
+**答**：v6.1.0 起 `scripts/mirofish_config.py` 已把 `python-dotenv` 改为可选依赖，
+并补齐了 `Config.UPLOAD_FOLDER`（指向运行时数据目录），不会再因此崩溃。
+不过 `scripts/mirofish_services_*.py` 仍是**没有被任何入口引用**的遗留代码（CLI 和 MCP 都不导入），
+主流程不受影响；如需完整运行旧模拟服务，可自行 `pip install python-dotenv`。
+详见 [RUNBOOK.md](RUNBOOK.md) 的"已知问题"。
 
 ### Q49: 学到了但还有问题？
 
@@ -561,5 +562,5 @@ CSV 用 `utf-8-sig`（Windows Excel 双击不乱码），Markdown 不带 BOM。
 
 ---
 
-*最后更新：v6.0.0 (2026-11-07)*  
+*最后更新：v6.1.0 (2026-12-30)*  
 *反馈：项目根 README 里有渠道*

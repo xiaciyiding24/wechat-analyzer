@@ -1,4 +1,4 @@
-# 🚀 RUNBOOK — 微信聊天分析助手 v6.0.0 速查手册
+# 🚀 RUNBOOK — 微信聊天分析助手 v6.1.0 速查手册
 
 > **一页纸看懂所有用法。** 想用 30 秒上手 → 直接看 [§1 一句话用](#1-一句话用)；想用全部功能 → 看 [§2 完整命令速查](#2-完整命令速查)。
 
@@ -17,6 +17,14 @@
 详见 [SKILL.md §3 使用须知](SKILL.md) + [FAQ.md §Q13 MBTI 准吗？](FAQ.md)。
 
 ---
+
+## 🆕 v6.1.0 新功能一览
+
+| 想做的事情 | 这么说 / 这么跑 |
+|---|---|
+| **一次分析多份聊天导出并对比** | `python scripts/main.py analyze-batch ./exports --format markdown csv` 或 MCP `analyze_batch` |
+| **扩展自定义分析器** | 用 `@register_analyzer("my_analyzer")` 装饰 `AnalyzerBase` 子类即可自动装载 |
+| **校验打包产物** | `python package.py --verify dist/wechat-analyzer.zip` |
 
 ## 🆕 v6.0.0 新功能一览
 
@@ -348,15 +356,14 @@ python scripts/main.py analyze-v2 --input 聊天.txt --export result.json
 
 ## 9. 已知问题（不影响主流程，但别踩）
 
-- **`scripts/mirofish_services_*` 目前无法导入** — `scripts/mirofish_config.py` 在模块顶层
-  `from dotenv import load_dotenv`，而 `python-dotenv` 没出现在任何 requirements 文件里；
-  同时 `scripts/mirofish_services_report_agent.py` 等文件引用的 `Config.UPLOAD_FOLDER` 从未定义。
-  结论：**这套服务在当前版本是死代码**，CLI 与 MCP 都不导入它，`mirofish.enabled=true` 也走不到这里。
-  要启用需要先补 `pip install python-dotenv` 并给 `Config` 补上 `UPLOAD_FOLDER`；按现状使用不受影响。
+- **`scripts/mirofish_services_*` 是遗留死代码** — v6.1.0 已把 `scripts/mirofish_config.py` 的
+  `python-dotenv` 改为可选依赖，并补齐了此前未定义的 `Config.UPLOAD_FOLDER`（指向运行时数据目录），
+  导入不再崩溃；但这套服务仍未被 CLI 与 MCP 任何入口引用，`mirofish.enabled=true` 也走不到这里。
+  按现状使用不受影响；需要完整运行旧模拟服务时再自行 `pip install python-dotenv`。
 - **RAG 首次运行要下模型** — `sentence-transformers` 会下载 50-100MB embedding，离线环境请预先缓存。
   模型缓存与向量库都写在运行时数据目录，不会留在技能包内。
 - **桌面捕获只在 Windows 有效** — 非 Windows 平台执行 `capture` 会直接说明原因并改推荐 `analyze-v2 --paste`。
 
 ---
 
-*最后更新：v6.0.0（2026-11-07）*
+*最后更新：v6.1.0（2026-12-30）*

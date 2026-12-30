@@ -1,54 +1,9 @@
-# 微信聊天分析助手 v6.0.0
+# 微信聊天分析助手 v6.1.0
 
-<a id="top"></a>
-
-![封面：微信聊天 深度分析 — WeChat Analyzer](assets/cover.png)
-
-> **中文** · 微信聊天分析：完全本地运行，话题地图、MBTI 与大五人格、情感趋势、关系健康度、群聊结构与隐私预警，数据不外传
->
-> **English** · WeChat chat analyzer: fully local — topic maps, MBTI and Big-Five, sentiment trends, relationship health, group structure and PII alerts. Nothing leaves your machine
-
-**Start here / 从这里开始** · [⚡ Quickstart / 30 秒上手](#quickstart) · [English](#english) · [Download ZIP / 下载](https://github.com/xiaciyiding24/wechat-analyzer/releases/latest/download/wechat-analyzer.zip) · [All 29 Skills / 全部合集](https://github.com/xiaciyiding24/xiaciyiding24)
-
-**中文** · [English](#english)
-
----
-
-<!-- quickstart:start -->
-## ⚡ 30 秒上手 · 30-second quickstart
-
-**1. 让 Agent 自己装（推荐）**：把本仓库链接发给支持 `SKILL.md` 的 Agent（Claude Code / Codex / WorkBuddy 等），直接说：
-
-> 帮我安装这个 Skill：https://github.com/xiaciyiding24/wechat-analyzer。阅读 SKILL.md 后，用 wechat-analyzer 分析我上传的聊天记录，先看话题地图和关系健康度。
-
-**Let your Agent install it (English)**: send this repo URL to a `SKILL.md`-compatible Agent and say:
-
-> Install this skill: https://github.com/xiaciyiding24/wechat-analyzer. Read SKILL.md and help me with my first task.
-
-**2. 下载 ZIP / Download ZIP**
-
-[![Download ZIP](https://img.shields.io/badge/Download_ZIP-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/wechat-analyzer/releases/latest/download/wechat-analyzer.zip) [![All 29 Skills](https://img.shields.io/badge/All_29_Skills-0969da?style=for-the-badge&logo=github&logoColor=white)](https://github.com/xiaciyiding24/xiaciyiding24)
-
-⭐ [喜欢就点个 Star / Star this repo](https://github.com/xiaciyiding24/wechat-analyzer/stargazers) — 你的 Star 会帮助更多人发现这个 Skill。/ Your star helps more people discover it.
-
-解压后，把仓库根目录（`SKILL.md` 所在处）放进 Agent 的 Skills 目录；也可以从命令行安装：
-
-```bash
-# 一条命令安装（推荐，自动识别 SKILL.md）/ one-command install via skills CLI
-npx skills@latest add xiaciyiding24/wechat-analyzer
-# 或者 / or clone the repo
-git clone https://github.com/xiaciyiding24/wechat-analyzer.git
-```
-
-**English**: unzip the download and put the repository root (where `SKILL.md` lives) into your Agent’s skills directory, or run the git clone command above.
-
-**环境 / Requires**：Python · see requirements.txt · fully local · [完整说明 / Docs ↓](#english) · [回到顶部 / Top ↑](#top)
-<!-- quickstart:end -->
-
----
 **完全本地运行、模块化架构、隐私优先的分析工具**
 
 分析话题地图、MBTI 人格、大五人格、情感趋势、关系健康度、群聊结构、隐私泄露、风险预警，生成可视化报告。
+v6.1.0 收敛**统一配置与执行引擎**（`core/config.py` + `core/engine.py`）、新增**插件式分析器注册**（`@register_analyzer`）与**批量分析/跨文件对比**（CLI `analyze-batch` / MCP `analyze_batch`，摘要只含指标不含聊天正文），并修复测试运行器的 25 个假错误、遗留配置依赖与打包校验。
 v6.0.0 新增**话题地图分析器**（TF-IDF 关键词 / 语义主题 / 我 vs 对方关注点 / 分段与话题切换 / 冷热变化，无 jieba 时用内置词表降级并明确标注），MCP 新增 `get_topic_analysis`（30 → 31 工具）；同时修复 MCP Server 在 mcp 2.x 下无法启动的兼容问题（自动适配 FastMCP / MCPServer），并让 JSON 超限输出不再产生半截字符串。
 v5.0.0 是**正确性治本版**：修复了"从聊天窗口直接复制"的粘贴格式（行首时间戳曾被切成发送者，导致所有分析器认不出谁说的）、统一了 self/other 判定口径（v1 报告里"你的消息"恒为 0，AI 洞察提示词把"我"标成"对方"）、把 RAG 向量库/模型缓存/网页截图/报告目录从技能包内移到运行时数据目录；同时新增**本地隐私扫描**（10 类 PII + 银行卡 Luhn 校验）、**群聊多主体分析**、**跨会话快照趋势**与 **Markdown/CSV 导出**，MCP 工具 18 → 30；
 v4.0.0 新增**桌面微信捕获**（剪贴板监控 + 微信窗口 UI Automation 读取）、**历史感知个性化预测**（从你的真实回复学 N-gram/风格/时段）与马尔可夫链、回复时间模式两大推演；
@@ -57,6 +12,13 @@ v2.9.0 新增**关系健康度分析器**（平衡/回应/情感同步/投入/�
 v2.5.0 修复 5 个真实 bug（「非常」窗口误判否定 / RAG 角色过滤失效 / msg_type 丢失 / MBTI 显示崩溃 / 无发送者行 self-other 颠倒），接入全链路友好错误提示与 `predict-v2 --seed` 可复现预测；
 v2.4.0 修复情感分析在 jieba 下的否定/程度识别 bug，补全 4 个模块测试；
 v2.3.0 新增时间感知对话预测与回复时机提示；v2.2.0 新增推演与信息解读；v2.1.0 新增 demo、环境自检、离线 HTML 报告。
+
+## 🆕 v6.1.0 统一引擎 + 插件扩展 + 批量分析
+
+- **统一配置与执行引擎**：`core/config.py` 提供安全默认值深合并、嵌套读取与密钥脱敏；`core/engine.py` 提供 `AnalysisBundle` / `parse_chat_text` / `analyze_text` / `analyze_messages` / `describe_capabilities`，CLI、MCP、批量分析共用同一条解析与分析链路。
+- **插件式分析器注册**：`@register_analyzer("name")` 声明即可被 `create_default_registry()` 自动装载；`AnalyzerRegistry.describe()` 输出能力清单，`run_all(analyzer_kwargs=...)` 支持逐分析器参数透传。
+- **批量分析与跨文件对比**（CLI `analyze-batch`、MCP `analyze_batch`）：多文件/目录批量导入；逐文件 JSON/Markdown/CSV/HTML 报告；聚合摘要只含平均关系健康度、情感分布、风险等级分布、隐私命中总数、MBTI 分布与高频主题词，不落聊天正文与昵称；产物落在运行时数据目录 `batch/`。
+- **工程化加固**：`run_tests.py` 修复 pytest fixture/parametrize 用例误收集导致的 25 个假错误并新增 `--pytest`；`scripts/mirofish_config.py` 将 `python-dotenv` 改为可选并补齐 `UPLOAD_FOLDER`；`package.py` 增加 zip 完整性/必需资源校验与 `--verify`、保留 `LICENSE`；`clean.py --check` 同时检查目录层级。
 
 ## 🆕 v6.0.0 话题地图 + MCP SDK 兼容
 
@@ -176,6 +138,7 @@ python scripts/main.py analyze-v2 --input 聊天记录.txt --html report.html
 |------|-------------|-------------|
 | **一键体验** | `demo` | (无) |
 | **环境自检** | `doctor` | (无) |
+| **批量分析 / 跨文件对比** | `analyze-batch` / MCP `analyze_batch` | (无) |
 | **分析** | `analyze-v2 --paste` | `analyze --paste` |
 | **指定输入格式** | `analyze-v2 --input 记录.txt --platform wechat` | (无) |
 | **导出 JSON** | `analyze-v2 --export result.json` | (无) |
@@ -370,6 +333,8 @@ wechat-analyzer/
 │   ├── data_paths.py           # resolve_data_dir()：运行产物的唯一落点
 │   ├── timing.py               # 时间感知（回复时机/节奏）
 │   ├── version.py              # 版本号单一来源
+│   ├── config.py               # v6.1.0 统一配置入口（默认值合并/嵌套读取/脱敏）
+│   ├── engine.py               # v6.1.0 统一解析与分析引擎（AnalysisBundle）
 │   └── utils.py                # 分词/停用词/logger/编码自动检测
 │
 ├── analyzers/                  # 12 个分析器
@@ -396,7 +361,8 @@ wechat-analyzer/
 ├── mirofish/                   # 本地图谱包（core_zep_local.py：sqlite3 + jieba）
 │
 ├── scripts/                    # CLI 与各功能模块（51 个 .py）
-│   ├── main.py                 # CLI 入口（15 个子命令）
+│   ├── main.py                 # CLI 入口（16 个子命令）
+│   ├── batch_analyzer.py       # v6.1.0 批量分析 + 跨文件对比
 │   ├── report_exporters.py     # v5.0.0 Markdown / CSV / 元数据单一口径
 │   ├── session_memory.py       # v5.0.0 跨会话快照与趋势对比
 │   ├── clipboard_monitor.py / wechat_window_reader.py    # v4.0.0 桌面捕获（Windows）
@@ -413,8 +379,8 @@ wechat-analyzer/
 │
 ├── templates/                  # Web 模板
 ├── references/                 # 方法与词表参考
-├── tests/                      # 44 个测试文件（含 fixtures_*.txt 示例数据）
-├── mcp_server.py               # MCP Server（31 工具，stdio；兼容 mcp 1.x/2.x）
+├── tests/                      # 46 个测试文件（含 fixtures_*.txt 示例数据）
+├── mcp_server.py               # MCP Server（32 工具，stdio；兼容 mcp 1.x/2.x）
 ├── config.json / SKILL.md / README.md / RUNBOOK.md / FAQ.md / CHANGELOG.md
 ├── requirements.txt / requirements-rag.txt / requirements-web.txt
 ├── clean.py                    # 上传前清理与残留检查
@@ -587,6 +553,7 @@ cd web/frontend && npm install
 - ✅ **v4.0.0** — 桌面微信捕获、历史感知个性化预测、四层融合动态权重、马尔可夫链与回复时间模式
 - ✅ **v5.0.0** — 隐私扫描 + 群聊多主体 + 跨会话趋势 + 多格式导出；粘贴解析与 self/other 口径治本；
   运行产物移出技能包；MCP 30 工具 / CLI 15 子命令
+- ✅ **v6.1.0** — 统一配置与执行引擎、插件式分析器注册、批量分析与跨文件对比（CLI 16 子命令 / MCP 32 工具）；测试运行器、遗留配置与打包校验加固
 - ✅ **v6.0.0** — 话题地图（关键词/语义主题/说话人关注点/分段切换/冷热变化）；
   MCP 新增 `get_topic_analysis`（31 工具）；兼容 mcp 1.x/2.x；JSON 超限不再产生半截输出
 
@@ -599,26 +566,9 @@ cd web/frontend && npm install
 
 ---
 
-版本: v6.0.0
+版本: v6.1.0
 ****
 
 ## English
 
 **Fully local chat-log analytics for WeChat / QQ / iMessage / SMS / email.** Builds topic maps, MBTI & Big-Five personality profiles, sentiment trends, relationship-health metrics and group-chat structures; runs privacy-leak and risk scans; supports four-layer fused reply prediction and cross-session trend comparison; exports sanitized Markdown/CSV/HTML/JSON reports. All data stays on your machine.
-
-<p align="right"><sub><a href="#top">↑ 中文 / Back to top</a></sub></p>
-
----
-
-
-
-## 使用边界 / Usage boundaries
-
-- **中文**：请先阅读 `SKILL.md` 与仓库内的 `references/`；核验输入、来源、假设与输出，再用于实际决策。涉及外部发送、提交、付款、投资或隐私数据时，最终操作由用户确认。
-- **English**: Read `SKILL.md` and the repository references first. Verify inputs, sources, assumptions and outputs before acting. For external messages, submissions, payments, investments or private data, the user should make the final decision.
-
-## License / 许可
-
-MIT License © 2026 xiaciyiding24 · 可自由使用、复制、修改、合并、发布、分发、再许可及销售，须保留版权与许可声明。见 [LICENSE](LICENSE)。
-
-<p align="right"><sub><a href="#top">↑ 中文 / Back to top</a></sub></p>

@@ -22,7 +22,7 @@
 import sys
 sys.dont_write_bytecode = True
 
-from core.analyzer_base import AnalyzerBase, AnalyzerRegistry
+from core.analyzer_base import AnalyzerBase, AnalyzerRegistry, register_analyzer
 from core.version import __version__ as _PKG_VERSION
 from analyzers.mbti_analyzer import MBTIAnalyzer
 from analyzers.bigfive_analyzer import BigFiveAnalyzer
@@ -86,12 +86,16 @@ def create_default_registry(config: dict = None) -> AnalyzerRegistry:
     if analysis_cfg.get("topic_enabled", True):
         registry.register(TopicAnalyzer(config=cfg))
 
+    # v6.1.0：装载通过 @register_analyzer 声明的第三方插件分析器
+    registry.register_plugin_analyzers(cfg)
+
     return registry
 
 
 __all__ = [
     "AnalyzerBase",
     "AnalyzerRegistry",
+    "register_analyzer",
     "MBTIAnalyzer",
     "BigFiveAnalyzer",
     "SentimentAnalyzer",
