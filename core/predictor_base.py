@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 
 from core.message import Message
-from core.result import PredictionResult, Prediction
+from core.result import PredictionResult
 
 
 @dataclass

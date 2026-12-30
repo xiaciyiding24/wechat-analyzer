@@ -21,7 +21,7 @@ from zep_cloud.client import Zep
 from mirofish_config import Config
 from mirofish_utils_logger import get_logger
 from mirofish_utils_locale import get_language_instruction, get_locale, set_locale, t
-from mirofish_services_zep_entity_reader import EntityNode, ZepEntityReader
+from mirofish_services_zep_entity_reader import EntityNode
 
 logger = get_logger('mirofish.oasis_profile')
 

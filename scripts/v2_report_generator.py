@@ -12,7 +12,6 @@ v2 报告生成器
 """
 
 import html
-import json
 import math
 import re
 from datetime import datetime

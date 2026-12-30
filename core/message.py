@@ -5,7 +5,7 @@ v2.0.0 引入 dataclass 风格的 Message，替代 v1.2.0 中的 dict 形式。
 所有分析器、预测器都应使用此模型以保证类型一致。
 """
 
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from typing import Optional, Dict, Any

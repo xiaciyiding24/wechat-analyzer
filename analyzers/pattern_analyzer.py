@@ -10,8 +10,7 @@
 - 活跃时段
 """
 
-from typing import List, Dict, Any
-from collections import Counter
+from typing import List
 
 from core.analyzer_base import AnalyzerBase
 from core.message import Message

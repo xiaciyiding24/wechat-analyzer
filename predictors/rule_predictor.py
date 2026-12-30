@@ -20,13 +20,13 @@ v2.2.0（承接）：
 - 历史模式匹配：最近 5 条我方真实回复的特征（短/长/疑问/感叹）做风格适配
 """
 
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any
 from collections import Counter
 
 from core.predictor_base import PredictorBase, PredictionContext
 from core.result import PredictionResult, Prediction
 from core.timing import analyze_timing
-from core.utils import tokenize, HAS_JIEBA, normalize_for_compare
+from core.utils import tokenize, normalize_for_compare
 
 
 class RulePredictor(PredictorBase):

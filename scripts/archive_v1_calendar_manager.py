@@ -160,7 +160,7 @@ class CalendarManager:
                     return dt
                 except ValueError:
                     continue
-        except:
+        except Exception:
             pass
 
         return None

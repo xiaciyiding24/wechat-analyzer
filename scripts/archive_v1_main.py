@@ -7,10 +7,7 @@
 
 import argparse
 import json
-import os
 import sys
-import re
-from datetime import datetime
 from pathlib import Path
 
 

@@ -13,9 +13,7 @@ v2.2.0 升级：
 """
 
 import logging
-from typing import List, Dict, Any
-from pathlib import Path
-from collections import defaultdict
+from typing import List, Dict
 
 from core.predictor_base import PredictorBase, PredictionContext
 from core.result import PredictionResult, Prediction

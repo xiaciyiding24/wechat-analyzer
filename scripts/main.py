@@ -21,9 +21,7 @@ v2.1.0 新增特性：
 
 import argparse
 import json
-import os
 import sys
-import re
 from datetime import datetime
 from pathlib import Path
 

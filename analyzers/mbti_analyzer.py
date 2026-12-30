@@ -8,7 +8,7 @@ MBTI 人格分析器 - v2.0.0
 """
 
 import math
-from typing import List, Dict, Any
+from typing import List, Dict
 
 from core.analyzer_base import AnalyzerBase
 from core.message import Message

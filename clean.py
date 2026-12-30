@@ -13,7 +13,6 @@ wechat-analyzer 缓存清理脚本（v2.6.0）
     python clean.py --check     # 只检查残留（不删除；退出码 1=有残留，上传前必跑）
 """
 
-import os
 import sys
 import shutil
 import argparse

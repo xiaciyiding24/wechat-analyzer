@@ -4,7 +4,6 @@
 """
 
 import re
-import json
 from datetime import datetime
 from collections import Counter
 from typing import Dict, List, Tuple, Any
@@ -172,7 +171,7 @@ class TextAnalyzer:
                 start = datetime.fromisoformat(timestamps[0])
                 end = datetime.fromisoformat(timestamps[-1])
                 duration = (end - start).days
-            except:
+            except Exception:
                 pass
 
         return {
@@ -206,7 +205,7 @@ class TextAnalyzer:
                     hours['night'] += 1
                 # 星期
                 weekdays[dt.weekday()] += 1
-            except:
+            except Exception:
                 continue
 
         return {'hours': hours, 'weekdays': weekdays}
@@ -572,7 +571,7 @@ class TextAnalyzer:
                                 patterns['initiation_ratio']['self'] += 1
                             else:
                                 patterns['initiation_ratio']['other'] += 1
-                    except:
+                    except Exception:
                         pass
 
         # 计算统计值

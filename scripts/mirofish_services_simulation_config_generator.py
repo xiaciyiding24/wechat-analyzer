@@ -21,7 +21,7 @@ from openai import OpenAI
 from mirofish_config import Config
 from mirofish_utils_logger import get_logger
 from mirofish_utils_locale import get_language_instruction, t
-from mirofish_services_zep_entity_reader import EntityNode, ZepEntityReader
+from mirofish_services_zep_entity_reader import EntityNode
 
 logger = get_logger('mirofish.simulation_config')
 

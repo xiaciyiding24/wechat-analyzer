@@ -6,7 +6,7 @@ v2.0.0 所有分析器输出 AnalysisResult 格式，便于统一调度和持久
 """
 
 from dataclasses import dataclass, field, asdict
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 
 
 @dataclass

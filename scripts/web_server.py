@@ -3,7 +3,7 @@
 Web服务器 - 提供网页界面访问
 """
 
-from flask import Flask, request, jsonify, render_template, send_file
+from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from pathlib import Path
 import json

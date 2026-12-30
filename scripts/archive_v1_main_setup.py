@@ -59,7 +59,7 @@ def check_wechat():
                 dbs = list(p.rglob("*.db"))
                 if dbs: info(f"  -> {len(dbs)} 个数据库文件")
                 found.append(str(p))
-            except: pass
+            except Exception: pass
         else:
             info(f"未找到: {p}")
     return found

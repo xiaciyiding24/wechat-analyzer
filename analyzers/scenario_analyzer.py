@@ -8,7 +8,7 @@
 - 输出场景化的建议
 """
 
-from typing import List, Dict, Any
+from typing import List, Dict
 
 from core.analyzer_base import AnalyzerBase
 from core.message import Message

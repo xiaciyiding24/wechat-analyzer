@@ -12,13 +12,13 @@
 """
 
 import re
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any
 from collections import Counter, defaultdict
 
 from core.analyzer_base import AnalyzerBase
 from core.message import Message
 from core.result import AnalysisResult
-from core.utils import tokenize, HAS_JIEBA
+from core.utils import HAS_JIEBA
 
 
 class InterpretationAnalyzer(AnalyzerBase):

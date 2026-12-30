@@ -25,7 +25,7 @@ import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 if not __package__:  # 支持 python scripts/batch_analyzer.py 直跑
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

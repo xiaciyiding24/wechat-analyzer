@@ -2,7 +2,7 @@
 文本处理服务
 """
 
-from typing import List, Optional
+from typing import List
 from mirofish_utils_file_parser import FileParser, split_text_into_chunks
 
 
