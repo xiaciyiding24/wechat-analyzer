@@ -1,5 +1,7 @@
 # 微信聊天分析助手 v6.1.0
 
+**Project links / 项目入口**: [Download ZIP / 下载 ZIP](https://github.com/xiaciyiding24/wechat-analyzer/releases/latest/download/wechat-analyzer.zip) · [Star this repository / 点 Star](https://github.com/xiaciyiding24/wechat-analyzer/stargazers) · [All 30 Skills / 全部技能合集](https://github.com/xiaciyiding24/xiaciyiding24)
+
 **完全本地运行、模块化架构、隐私优先的分析工具**
 
 分析话题地图、MBTI 人格、大五人格、情感趋势、关系健康度、群聊结构、隐私泄露、风险预警，生成可视化报告。
